@@ -780,6 +780,9 @@ function setupChrome() {
   $("exit-full").onclick = toggleMaximize;
   $("follow-stop").onclick = stopFollow;
   $("follow-3d").onclick = () => { if (followed) open3D(followed.patIdx, followed.dep); };
+  // Protótipo OSM2World: só faz sentido no quadrante da Regente Feijó;
+  // fora dele o protótipo abre mesmo assim (o ônibus pode estar fora do quadrante).
+  $("follow-o2w").onclick = () => { if (followed) location.href = "3d-osm2world.html?pat=" + followed.patIdx + "&dep=" + followed.dep; };
   $("follow-correct").onclick = () => {
     // "Estou nesta parada": assume the bus is at the next stop right
     // now, and shift the clock so the estimate matches reality.

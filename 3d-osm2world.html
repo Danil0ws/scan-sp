@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scan SP — 3D OSM2World (protótipo) · 2100-10</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="description" content="Protótipo: quadrante da Av. Regente Feijó renderizado com OSM2World (dados reais do OpenStreetMap) e ônibus 2100-10 estimado pelo GTFS da SPTrans.">
+<link rel="stylesheet" href="styles.css?v=3">
+<style>
+  html, body { height: 100%; margin: 0; overflow: hidden; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #scene { position: fixed; inset: 0; }
+  #scene canvas { display: block; }
+  .o2w-top { position: fixed; top: 0; left: 0; right: 0; z-index: 10; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 10px; background: rgba(255,255,255,.92); border-bottom: 1px solid #ddd; }
+  .o2w-top strong { font-size: 15px; }
+  .o2w-top .proto { background: #6a1b9a; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 20px; }
+  .o2w-top .est { background: #fff3cd; color: #7a5b00; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 20px; border: 1px solid #e6c87a; }
+  .o2w-top button { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 8px; border: 1px solid #bbb; background: #fff; cursor: pointer; }
+  .o2w-top button.primary { background: #1976d2; color: #fff; border-color: #1976d2; }
+  .o2w-top .spacer { flex: 1; }
+  .o2w-hud { position: fixed; left: 10px; bottom: 10px; z-index: 10; background: rgba(255,255,255,.93); border: 1px solid #ddd; border-radius: 10px; padding: 10px 12px; font-size: 13px; max-width: min(92vw, 420px); }
+  .o2w-hud b { font-size: 14px; }
+  .o2w-hud .next { color: #555; margin-top: 2px; }
+  .o2w-hud .meta { color: #777; font-size: 12px; margin-top: 6px; }
+  .o2w-err { position: fixed; left: 10px; right: 10px; top: 64px; z-index: 20; background: #fdecea; border: 1px solid #f5c6cb; color: #7a1f1a; border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+  .hidden { display: none !important; }
+  #loading { position: fixed; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; background: #dfe9ef; color: #445; font-size: 14px; }
+</style>
+</head>
+<body>
+<div id="loading">Carregando cidade 3D (OSM2World) e horários da SPTrans…</div>
+<div id="scene" aria-label="Cidade 3D do quadrante Regente Feijó com ônibus 2100-10"></div>
+
+<div class="o2w-top">
+  <span class="proto">PROTÓTIPO</span>
+  <strong>3D OSM2World · 2100-10</strong>
+  <span class="est">estimado</span>
+  <span class="spacer"></span>
+  <button id="o2w-follow" type="button" class="primary hidden">▶ Seguir ônibus</button>
+  <button id="o2w-top" type="button">Ver de cima</button>
+  <button id="o2w-back" type="button">← Voltar ao mapa</button>
+</div>
+
+<div class="o2w-hud">
+  <b id="o2w-line">2100-10 · Pça. da Sé</b>
+  <div class="next">Próxima parada: <b id="o2w-next">—</b> · <span id="o2w-eta">—</span></div>
+  <div class="meta" id="o2w-meta">Quadrante Av. Regente Feijó (Sé–Mooca) · prédios com altura real do OSM (fonte PMSP) · <span id="o2w-clock">--:--</span></div>
+</div>
+
+<div id="o2w-error" class="o2w-err hidden"></div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="o2w3d.js?v=1"></script>
+</body>
+</html>

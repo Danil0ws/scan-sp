@@ -34,6 +34,20 @@ python3 scripts/build-data.py --zip /caminho/para/sptrans_gtfs_0_pdx1.zip --out 
 
 O zip (14 MB) **não** vai para o repositório — só os JSONs compactados gerados por ele (~7,5 MB no total: `lines.json`, `stops.json`, `patterns.json`, `shapes.json`). Baixe o GTFS atualizado em https://www.sptrans.com.br/desenvolvedores/ (PerfilDesenvolvedor → BaixarGTFS) e rode o script de novo.
 
+## Protótipo 3D OSM2World (quadrante Av. Regente Feijó)
+
+**`3d-osm2world.html` + `o2w3d.js` + `data/regente-feijo-o2w.glb`** — modo separado, claramente marcado “PROTÓTIPO”. O modo 3D MapLibre continua existindo e é o padrão; nada dele foi alterado. Entrada: botão “🧱 3D OSM2World (protótipo)” no painel Embarcar, ou abrir direto `3d-osm2world.html?pat=266&dep=50160&t=14:32:39&date=2026-12-08` (cenário de teste: 2100-10 sentido Pça. da Sé, terça 08/12/2026 14:32:39, próximo da parada Av. Reg. Feijó, 1136).
+
+Como foi gerado (caminho real do OSM2World, não extrusão manual):
+- Dados OSM do quadrante **lat -23,5635 a -23,5560, lon -46,5755 a -46,5600** baixados da API principal do OSM (`api.openstreetmap.org/api/0.6/map`, 8 MB, 31.518 nós, 4.282 ways). A Overpass principal recusou este IP de sandbox (banido) e os espelhos kumi/private.coffee estavam com erro — a API do OSM funcionou.
+- Conversão com o **OSM2World 0.4.0 CLI** (`java -jar OSM2World.jar -i osmapi.osm -o regente-feijo.glb --lod 4`, Java 21 Temurin portátil, ~60 s): **63 MB**. Otimizado com `gltf-transform optimize --compress draco --texture-size 512` → **3,5 MB** (`data/regente-feijo-o2w.glb`). O GLB original de 63 MB ficou fora do repositório.
+- Alinhamento verificado, não assumido: o GLB sai em metros com origem no centro do `<bounds>` do `.osm` (lat0=-23,55975, lon0=-46,56775), x leste, y cima, z sul. Conferido com prédios de calibração e com o prédio de 93,81 m do OSM (erro ~2 m). O ônibus usa a mesma projeção sobre o shape GTFS.
+- Dados de altura bons: **3.622 de 3.698 prédios** do quadrante têm `height` real no OSM (fonte PMSP); só 5 têm `building:levels`. Telhados: só 5 prédios têm `roof:shape`.
+
+Verificação (`python3 tests/test-o2w.py`, Chromium headless): **8/8** — GLB carrega, cena renderiza (6.969 cores distintas), ônibus seguido a **3,0 m da rua OSM mais próxima** (tolerância 10 m) e **0,00 m do shape GTFS**, HUD com linha/próxima parada/ETA certos, zero erros de console/página. Regressão: `tests/test-browser.py` continua **16/16**.
+
+Limites honestos: o GLB cobre só o quadrante (~1,6 × 0,8 km); fora dele o ônibus some da cidade 3D (a página continua funcionando). O modelo pesa 3,5 MB — aceitável para protótipo, pesado para carregar sempre. A cidade inteira de SP neste formato seria centenas de MB: precisaria gerar por quadrante e carregar só o visível. Testado só em Chromium headless (SwiftShader), não em celular/GPU real. Três.js 0.160 via unpkg (CDN) + decodificador Draco também via CDN — sem isso o GLB não abre.
+
 ## Rodar localmente
 
 Site 100% estático, sem build:
@@ -59,10 +73,16 @@ A correção em tempo real via API Olho Vivo v2.1 precisa de um **proxy no servi
 index.html      página única
 styles.css      estilos
 app.js          mapa 2D (Leaflet + Esri), motor de horários, Embarcar, 3D (MapLibre)
+3d-osm2world.html  protótipo 3D OSM2World (página separada)
+o2w3d.js        cena Three.js do protótipo (GLB + ônibus GTFS)
 config.js       placeholder do proxy de tempo real (sem segredo)
 data/           JSONs compactados gerados do GTFS (commitados)
+                + regente-feijo-o2w.glb (3,5 MB, protótipo OSM2World)
 scripts/
   build-data.py gera data/*.json a partir do zip do GTFS
+tests/
+  test-browser.py  regressão 2D + 3D MapLibre (16 checks)
+  test-o2w.py      protótipo OSM2World (8 checks)
 vercel.json     site estático
 ```
 
