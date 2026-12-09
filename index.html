@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scan SP — Ônibus de São Paulo ao vivo</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="description" content="Ônibus municipais de São Paulo no mapa, estimados pelos horários oficiais da SPTrans. Sem GPS: posições estimadas, não em tempo real.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">🚌</span>
+    <div>
+      <h1>Scan SP</h1>
+      <p>Ônibus de São Paulo ao vivo <span class="tag-est">estimado</span></p>
+    </div>
+  </div>
+  <div class="search-row">
+    <input id="search" type="search" placeholder="Buscar linha: nº ou nome (ex.: 1012, Lapa, 8000)…" autocomplete="off" aria-label="Buscar linha">
+    <button id="nearme" type="button" title="Linhas perto de mim">📍 Perto de mim</button>
+    <button id="clock" type="button" title="Horário usado na estimativa">--:--</button>
+  </div>
+  <div id="results" class="results hidden"></div>
+  <div id="chips" class="chips"></div>
+</header>
+
+<main id="map" aria-label="Mapa de São Paulo com ônibus"></main>
+
+<div id="loading" class="loading">
+  <div class="spinner" aria-hidden="true"></div>
+  <p id="loading-text">Carregando horários da SPTrans…</p>
+</div>
+
+<section id="sheet" class="sheet hidden" aria-live="polite">
+  <button id="sheet-close" type="button" aria-label="Fechar">✕</button>
+  <div id="sheet-body"></div>
+</section>
+
+<section id="follow" class="follow hidden" aria-live="polite">
+  <div class="follow-head">
+    <div>
+      <strong id="follow-line">—</strong>
+      <span id="follow-dest">—</span>
+    </div>
+    <button id="follow-stop" type="button">Parar</button>
+  </div>
+  <div id="follow-alert" class="follow-alert hidden"></div>
+  <div class="follow-next">
+    <span>Próxima parada</span>
+    <strong id="follow-next-name">—</strong>
+    <span id="follow-next-eta">—</span>
+  </div>
+  <ol id="follow-stops" class="follow-stops"></ol>
+  <div class="follow-actions">
+    <button id="follow-3d" type="button">🧭 Acompanhar em 3D</button>
+    <button id="follow-correct" type="button" title="Ajustar: estou nesta parada">Estou nesta parada ↓</button>
+  </div>
+</section>
+
+<div id="map3d-wrap" class="map3d-wrap hidden">
+  <div id="map3d" aria-label="Mapa 3D acompanhando o ônibus"></div>
+  <div class="map3d-top">
+    <div class="map3d-info"><strong id="map3d-line">—</strong><span id="map3d-dest">—</span></div>
+    <button id="map3d-close" type="button">2D ✕</button>
+  </div>
+  <div class="map3d-controls">
+    <button id="map3d-prev" type="button" aria-label="Ônibus anterior">‹</button>
+    <button id="map3d-follow" type="button" class="hidden">▶ Seguir</button>
+    <button id="map3d-next" type="button" aria-label="Próximo ônibus">›</button>
+  </div>
+  <div id="map3d-error" class="map3d-error hidden"></div>
+  <div class="map3d-hint">Arraste para girar · dois dedos / scroll para inclinar e zoom</div>
+</div>
+
+<footer id="footer">
+  Posições <strong>estimadas pelos horários da SPTrans</strong> (GTFS 08/12/2026), sem GPS em tempo real.
+  <button id="about" type="button">Dados e fontes</button>
+</footer>
+
+<div id="about-modal" class="modal hidden" role="dialog" aria-label="Dados e fontes">
+  <div class="modal-card">
+    <button id="about-close" type="button" aria-label="Fechar">✕</button>
+    <h2>Dados e fontes</h2>
+    <p><strong>Fonte:</strong> GTFS oficial da SPTrans, versão 081226 (08/12/2026) — 1.367 linhas, 22.279 paradas.</p>
+    <p><strong>Como funciona:</strong> as partidas são geradas a partir de <code>frequencies.txt</code> (intervalos por hora) + <code>stop_times.txt</code>. A posição do ônibus é interpolada entre as paradas vizinhas, proporcional ao tempo decorrido — igual ao ScanCities. Não há GPS: todo ônibus é marcado como <strong>estimado</strong>.</p>
+    <p><strong>Mapa 2D:</strong> Esri World Street Map (sem chave, com atribuição). O mapa antigo usava o servidor de tiles do OpenStreetMap direto e foi bloqueado com HTTP 403 por violar a política de uso dos servidores voluntários do OSM; a tentativa com tiles raster da CARTO também falhou — a CARTO agora devolve um selo “API KEY REQUIRED” no lugar do mapa. Os tiles *vetoriais* da CARTO ainda funcionam sem chave (verificado em 09/12/2026), por isso o modo 3D continua com CARTO.</p>
+    <p><strong>Mapa 3D:</strong> MapLibre GL com estilo vetorial CARTO + prédios extrudados pela altura real (camada <code>buildings</code>). Se o estilo CARTO falhar, o app tenta o estilo Liberty do OpenFreeMap.</p>
+    <p><strong>Tempo real (Olho Vivo):</strong> desativado nesta versão estática. Para ligar a correção em tempo real seria preciso um proxy no servidor (ex.: Vercel Function) guardando o token da SPTrans — o token <strong>nunca</strong> vai no frontend. Veja <code>config.js</code>.</p>
+    <p><strong>Limites honestos:</strong> horários mudam sem aviso; atrasos, cancelamentos e desvios não aparecem aqui. Confirme sempre no ponto ou no app oficial.</p>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
