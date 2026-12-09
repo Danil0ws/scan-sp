@@ -1,12 +1,14 @@
 # Scan SP — Ônibus de São Paulo ao vivo
 
-Ônibus municipais de São Paulo no mapa, **estimados pelos horários oficiais da SPTrans** — no estilo do ScanCities (Paris). Não há GPS: cada ônibus é posicionado pela interpolação entre as paradas vizinhas, proporcional ao tempo decorrido.
+Ônibus municipais de São Paulo no mapa, **estimados pelos horários oficiais da SPTrans** — no estilo do ScanCities (Paris). Não há GPS: cada ônibus é posicionado caminhando pelo trajeto real da linha, proporcional ao tempo decorrido.
 
 > **Limite honesto:** as posições são *estimadas*, não em tempo real. Atrasos, cancelamentos e desvios não aparecem aqui. Confirme sempre no ponto ou no app oficial.
 
 ## O que faz
 
 - Mapa 2D com os ônibus da linha buscada (tiles Esri — ver abaixo por quê)
+- **Ônibus seguem o trajeto real da rua**: a posição é interpolada ao longo do shape oficial da SPTrans de cada viagem, não em linha reta entre paradas
+- **Maximizar**: o mapa expande para a tela toda; ao aproximar de um lugar, só os ônibus daquela área aparecem, com o contador “ônibus visíveis nesta área”
 - Busca por linha (número ou nome) e **“Perto de mim”** (linhas num raio de 900 m)
 - Detalhe do ônibus: próxima parada, ETA e as próximas 5 paradas
 - **Embarcar**: segue o ônibus, com alerta “Prepare-se para descer” (2 paradas antes) e “Desça agora”; botão “Estou nesta parada” para corrigir a estimativa
@@ -22,7 +24,7 @@ Fonte: **GTFS oficial da SPTrans, versão 081226** (08/12/2026) — 1.367 linhas
 
 Detalhe importante: a SPTrans **não publica uma viagem por partida**. As partidas são geradas em tempo de execução a partir de `frequencies.txt` (janelas de intervalo por hora) + os `stop_times.txt` de referência de cada padrão. Sem isso, quase nenhum ônibus apareceria.
 
-Os shapes completos (1,15 milhão de pontos, 60 MB) **não** vão para o site: a posição é interpolada ao longo da polilinha das paradas da viagem, que seguem a rua de perto. Isso está documentado no código (`scripts/build-data.py`).
+Os shapes reais (1,15 milhão de pontos, 60 MB) são simplificados com Douglas-Peucker (tolerância de 10 m, que mantém a fidelidade de rua — o desvio máximo do trajeto real é de 10 m) e vão para o site em `data/shapes.json` (~3,7 MB, ~177 mil pontos). Cada parada carrega sua distância em metros ao longo do shape, então o app posiciona o ônibus caminhando pela polilinha entre as paradas vizinhas, proporcional ao tempo decorrido. O trajeto desenhado no mapa é o shape real, não a linha entre as paradas.
 
 ### Gerar os dados
 
@@ -30,7 +32,7 @@ Os shapes completos (1,15 milhão de pontos, 60 MB) **não** vão para o site: a
 python3 scripts/build-data.py --zip /caminho/para/sptrans_gtfs_0_pdx1.zip --out data
 ```
 
-O zip (14 MB) **não** vai para o repositório — só os JSONs compactados gerados por ele (~3,1 MB no total: `lines.json`, `stops.json`, `patterns.json`). Baixe o GTFS atualizado em https://www.sptrans.com.br/desenvolvedores/ (PerfilDesenvolvedor → BaixarGTFS) e rode o script de novo.
+O zip (14 MB) **não** vai para o repositório — só os JSONs compactados gerados por ele (~7,5 MB no total: `lines.json`, `stops.json`, `patterns.json`, `shapes.json`). Baixe o GTFS atualizado em https://www.sptrans.com.br/desenvolvedores/ (PerfilDesenvolvedor → BaixarGTFS) e rode o script de novo.
 
 ## Rodar localmente
 
@@ -56,7 +58,7 @@ A correção em tempo real via API Olho Vivo v2.1 precisa de um **proxy no servi
 ```
 index.html      página única
 styles.css      estilos
-app.js          mapa 2D (Leaflet + CARTO), motor de horários, Embarcar, 3D (MapLibre)
+app.js          mapa 2D (Leaflet + Esri), motor de horários, Embarcar, 3D (MapLibre)
 config.js       placeholder do proxy de tempo real (sem segredo)
 data/           JSONs compactados gerados do GTFS (commitados)
 scripts/

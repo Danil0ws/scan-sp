@@ -11,9 +11,14 @@ const $ = (id) => document.getElementById(id);
 
 let LINES = null;      // {services, routes}
 let STOPS = null;      // [[name, lat, lon], ...]
-let PATTERNS = null;   // [tripId, routeIdx, serviceIdx, headsign, dir, [[stopIdx, off]], [[start,end,hw]]]
+let PATTERNS = null;   // [tripId, routeIdx, serviceIdx, headsign, dir, [[stopIdx, off, shapeDistM]], [[start,end,hw]], shapeIdx]
+let SHAPES = null;     // [[shapeId, [[lat, lon], ...]], ...]
+let shapeCumCache = new Map(); // shapeIdx -> {pts, cum, total}
 let routePatterns = new Map();   // routeIdx -> [patternIdx]
 let stopRoutes = new Map();      // stopIdx -> Set(routeIdx)
+let pinnedRoutes = new Set();    // routes added by search: exempt from the
+                                 // viewport filter until the user pans/zooms
+let programmaticMove = false;    // next moveend comes from our own fit/setView
 
 let map = null;
 let selectedRoutes = new Set();  // routeIdx
@@ -57,12 +62,14 @@ function bearingDeg(aLat, aLon, bLat, bLon) {
 
 /* ---------- data loading ---------- */
 async function loadData() {
-  const [lines, stops, patterns] = await Promise.all([
+  const [lines, stops, patterns, shapes] = await Promise.all([
     fetch(DATA + "lines.json").then((r) => { if (!r.ok) throw new Error("lines.json " + r.status); return r.json(); }),
     fetch(DATA + "stops.json").then((r) => { if (!r.ok) throw new Error("stops.json " + r.status); return r.json(); }),
     fetch(DATA + "patterns.json").then((r) => { if (!r.ok) throw new Error("patterns.json " + r.status); return r.json(); }),
+    fetch(DATA + "shapes.json").then((r) => { if (!r.ok) throw new Error("shapes.json " + r.status); return r.json(); }),
   ]);
-  LINES = lines; STOPS = stops.stops; PATTERNS = patterns.patterns;
+  LINES = lines; STOPS = stops.stops; PATTERNS = patterns.patterns; SHAPES = shapes.shapes;
+  shapeCumCache.clear();
   routePatterns.clear(); stopRoutes.clear();
   PATTERNS.forEach((p, i) => {
     if (!routePatterns.has(p[1])) routePatterns.set(p[1], []);
@@ -72,6 +79,45 @@ async function loadData() {
       stopRoutes.get(s).add(p[1]);
     }
   });
+}
+
+/* ---------- real shapes ----------
+ * Every pattern carries the real SPTrans shape (simplified with
+ * Douglas-Peucker, 10 m tolerance) and each stop carries its distance
+ * in metres along that shape. A bus is positioned by walking ALONG
+ * the shape between its neighbouring stops, never on a straight
+ * stop-to-stop chord — the old code interpolated straight between
+ * stops and the buses visibly cut across blocks.
+ */
+function shapeGeom(shapeIdx) {
+  let g = shapeCumCache.get(shapeIdx);
+  if (g) return g;
+  const pts = SHAPES[shapeIdx][1];
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) {
+    cum.push(cum[i - 1] + haversineKm(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]) * 1000);
+  }
+  g = { pts, cum, total: cum[cum.length - 1] };
+  shapeCumCache.set(shapeIdx, g);
+  return g;
+}
+
+function pointAlongShape(shapeIdx, distM) {
+  const g = shapeGeom(shapeIdx);
+  const d = Math.max(0, Math.min(g.total, distM));
+  let lo = 0, hi = g.cum.length - 1;
+  while (lo < hi - 1) {
+    const mid = (lo + hi) >> 1;
+    if (g.cum[mid] <= d) lo = mid; else hi = mid;
+  }
+  const segLen = g.cum[lo + 1] - g.cum[lo];
+  const f = segLen <= 0 ? 0 : (d - g.cum[lo]) / segLen;
+  const a = g.pts[lo], b = g.pts[lo + 1] || a;
+  return {
+    lat: a[0] + (b[0] - a[0]) * f,
+    lon: a[1] + (b[1] - a[1]) * f,
+    heading: bearingDeg(a[0], a[1], b[0], b[1]),
+  };
 }
 
 /* ---------- timetable engine ----------
@@ -111,13 +157,24 @@ function busState(patIdx, dep, now) {
   const a = seq[i], b = seq[i + 1];
   const span = b[1] - a[1];
   const f = span <= 0 ? 0 : Math.min(1, Math.max(0, (t - a[1]) / span));
-  const sa = STOPS[a[0]], sb = STOPS[b[0]];
-  const lat = sa[1] + (sb[1] - sa[1]) * f;
-  const lon = sa[2] + (sb[2] - sa[2]) * f;
+  // Position ALONG THE REAL SHAPE between the two stops: each stop
+  // knows its distance (m) along the shape, so the bus walks the
+  // street, following every curve, instead of cutting a straight chord.
+  let lat, lon, heading;
+  if (typeof a[2] === "number" && typeof b[2] === "number" && p[7] != null && SHAPES) {
+    const pos = pointAlongShape(p[7], a[2] + (b[2] - a[2]) * f);
+    lat = pos.lat; lon = pos.lon; heading = pos.heading;
+  } else {
+    // Fallback (no shape data): straight interpolation, as before.
+    const sa = STOPS[a[0]], sb = STOPS[b[0]];
+    lat = sa[1] + (sb[1] - sa[1]) * f;
+    lon = sa[2] + (sb[2] - sa[2]) * f;
+    heading = bearingDeg(sa[1], sa[2], sb[1], sb[2]);
+  }
   return {
     patIdx, dep,
     lat, lon,
-    heading: bearingDeg(sa[1], sa[2], sb[1], sb[2]),
+    heading,
     segIdx: i,
     nextStopIdx: b[0],
     nextStopOff: b[1],
@@ -159,22 +216,43 @@ function initMap() {
     if (t && t.closest && t.closest(".bus-marker,.stop-marker")) return;
     hideSheet();
   });
+  // Viewport filter: when the user pans/zooms, only buses on the
+  // paths in view stay on the map (refreshBuses re-runs, debounced).
+  // A route added by search is pinned and exempt until the user's
+  // next pan/zoom, so a searched line never vanishes on arrival.
+  let moveTimer = null;
+  map.on("moveend", () => {
+    if (programmaticMove) { programmaticMove = false; return; }
+    if (pinnedRoutes.size) { pinnedRoutes.clear(); }
+    if (moveTimer) clearTimeout(moveTimer);
+    moveTimer = setTimeout(refreshBuses, 200);
+  });
+}
+
+function programmaticView(fn) {
+  // Our own fitBounds/setView also fire moveend; don't unpin for those.
+  programmaticMove = true;
+  fn();
 }
 
 function routePolyline(routeIdx) {
-  // One polyline per direction pattern, through its stops.
+  // One polyline per direction pattern, along the REAL shape
+  // (simplified SPTrans shape), not through the stops.
   const lines = [];
   for (const patIdx of (routePatterns.get(routeIdx) || [])) {
     const p = PATTERNS[patIdx];
-    const pts = p[5].map(([s]) => [STOPS[s][1], STOPS[s][2]]);
+    const pts = (p[7] != null && SHAPES)
+      ? SHAPES[p[7]][1]
+      : p[5].map(([s]) => [STOPS[s][1], STOPS[s][2]]);
     lines.push(L.polyline(pts, { color: routeColor(routeIdx), weight: 4, opacity: 0.75 }));
   }
   return lines;
 }
 
-function addRoute(routeIdx) {
+function addRoute(routeIdx, opts) {
   if (selectedRoutes.has(routeIdx)) return;
   selectedRoutes.add(routeIdx);
+  if (opts && opts.pinned) pinnedRoutes.add(routeIdx);
   const group = L.layerGroup();
   for (const pl of routePolyline(routeIdx)) group.addLayer(pl);
   // stop markers for this route's patterns
@@ -228,15 +306,27 @@ function busKey(patIdx, dep) { return patIdx + ":" + dep; }
 function refreshBuses() {
   if (!map || !PATTERNS) return;
   const now = nowSec();
+  // Viewport filter: only buses on the paths inside the current map
+  // bounds are rendered, so focusing on one place shows only the
+  // buses moving there. A route pinned by search is exempt until the
+  // user pans/zooms. Selected routes are never dropped entirely by
+  // this filter — the map is fitted to a searched line on arrival.
+  const bounds = map.getBounds().pad(0.1);
   const wanted = new Map(); // key -> {patIdx, dep, state}
+  let totalActive = 0;
   for (const r of selectedRoutes) {
+    const pinned = pinnedRoutes.has(r);
     for (const patIdx of (routePatterns.get(r) || [])) {
       for (const b of activeBusesForPattern(patIdx, now)) {
         const st = busState(b.patIdx, b.dep, now);
-        if (!st.done) wanted.set(busKey(b.patIdx, b.dep), st);
+        if (st.done) continue;
+        totalActive++;
+        if (!pinned && !bounds.contains([st.lat, st.lon])) continue;
+        wanted.set(busKey(b.patIdx, b.dep), st);
       }
     }
   }
+  updateVisibleCount(wanted.size, totalActive);
   // remove stale markers
   for (const [key, bm] of [...busMarkers]) {
     if (!wanted.has(key)) { map.removeLayer(bm.marker); busMarkers.delete(key); }
@@ -268,6 +358,16 @@ function refreshBuses() {
   }
   if (followed) updateFollowPanel();
   if (detailBus) updateSheet();
+}
+
+function updateVisibleCount(visible, total) {
+  const el = $("visible-count");
+  if (!selectedRoutes.size) { el.classList.add("hidden"); return; }
+  el.classList.remove("hidden");
+  el.textContent = visible === total
+    ? visible + (visible === 1 ? " ônibus visível nesta área" : " ônibus visíveis nesta área")
+    : visible + (visible === 1 ? " ônibus visível nesta área" : " ônibus visíveis nesta área") +
+      " · " + total + " ativos";
 }
 
 /* ---------- bus detail sheet ---------- */
@@ -321,7 +421,7 @@ function startFollow(patIdx, dep) {
   $("follow-dest").textContent = r[2];
   refreshBuses();
   const st = busState(patIdx, dep, nowSec());
-  map.setView([st.lat, st.lon], Math.max(map.getZoom(), 16));
+  programmaticView(() => map.setView([st.lat, st.lon], Math.max(map.getZoom(), 16)));
 }
 function stopFollow() {
   followed = null;
@@ -388,10 +488,10 @@ function setupSearch() {
         b.type = "button";
         b.innerHTML = '<span class="num">' + r[1] + '</span><span class="nm">' + r[2] + "</span>";
         b.onclick = () => {
-          addRoute(i);
+          addRoute(i, { pinned: true });
           box.classList.add("hidden"); box.innerHTML = "";
           input.value = "";
-          map.fitBounds(routePolyline(i)[0].getBounds().pad(0.2));
+          programmaticView(() => map.fitBounds(routePolyline(i)[0].getBounds().pad(0.2)));
         };
         box.appendChild(b);
       }
@@ -649,8 +749,17 @@ function close3D() {
 }
 
 /* ---------- clock, about, init ---------- */
+function toggleMaximize() {
+  const full = document.body.classList.toggle("map-full");
+  $("maximize").textContent = full ? "⛶ Sair da tela cheia" : "⛶ Maximizar";
+  $("exit-full").classList.toggle("hidden", !full);
+  setTimeout(() => { if (map) map.invalidateSize(); }, 60);
+}
+
 function setupChrome() {
   $("sheet-close").onclick = hideSheet;
+  $("maximize").onclick = toggleMaximize;
+  $("exit-full").onclick = toggleMaximize;
   $("follow-stop").onclick = stopFollow;
   $("follow-3d").onclick = () => { if (followed) open3D(followed.patIdx, followed.dep); };
   $("follow-correct").onclick = () => {
@@ -713,3 +822,14 @@ async function init() {
 }
 
 document.addEventListener("DOMContentLoaded", init);
+
+// Debug hook for automated tests (and manual debugging): exposes the
+// timetable engine read-only. Nothing here changes app behaviour.
+window.SCAN_SP_DEBUG = {
+  busState, pointAlongShape, activeBusesForPattern,
+  getPatterns: () => PATTERNS,
+  getShapes: () => SHAPES,
+  getStops: () => STOPS,
+  getRoutes: () => LINES && LINES.routes,
+  getMap: () => map,
+};

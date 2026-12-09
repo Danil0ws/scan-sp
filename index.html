@@ -22,6 +22,7 @@
   <div class="search-row">
     <input id="search" type="search" placeholder="Buscar linha: nº ou nome (ex.: 1012, Lapa, 8000)…" autocomplete="off" aria-label="Buscar linha">
     <button id="nearme" type="button" title="Linhas perto de mim">📍 Perto de mim</button>
+    <button id="maximize" type="button" title="Maximizar o mapa">⛶ Maximizar</button>
     <button id="clock" type="button" title="Horário usado na estimativa">--:--</button>
   </div>
   <div id="results" class="results hidden"></div>
@@ -29,6 +30,9 @@
 </header>
 
 <main id="map" aria-label="Mapa de São Paulo com ônibus"></main>
+
+<div id="visible-count" class="visible-count hidden" aria-live="polite"></div>
+<button id="exit-full" type="button" class="exit-full hidden">✕ Sair da tela cheia</button>
 
 <div id="loading" class="loading">
   <div class="spinner" aria-hidden="true"></div>
@@ -86,7 +90,8 @@
     <button id="about-close" type="button" aria-label="Fechar">✕</button>
     <h2>Dados e fontes</h2>
     <p><strong>Fonte:</strong> GTFS oficial da SPTrans, versão 081226 (08/12/2026) — 1.367 linhas, 22.279 paradas.</p>
-    <p><strong>Como funciona:</strong> as partidas são geradas a partir de <code>frequencies.txt</code> (intervalos por hora) + <code>stop_times.txt</code>. A posição do ônibus é interpolada entre as paradas vizinhas, proporcional ao tempo decorrido — igual ao ScanCities. Não há GPS: todo ônibus é marcado como <strong>estimado</strong>.</p>
+    <p><strong>Como funciona:</strong> as partidas são geradas a partir de <code>frequencies.txt</code> (intervalos por hora) + <code>stop_times.txt</code>. A posição do ônibus é interpolada <strong>ao longo do trajeto real da linha</strong> (o shape oficial da SPTrans, simplificado): entre duas paradas ele segue a rua, com todas as curvas, proporcional ao tempo decorrido — igual ao ScanCities. Não há GPS: todo ônibus é marcado como <strong>estimado</strong>.</p>
+    <p><strong>Maximizar e foco:</strong> o botão “Maximizar” expande o mapa para a tela toda. Ao aproximar o mapa de um lugar, só os ônibus que estão naquela área aparecem (o contador “ônibus visíveis nesta área” mostra quantos são); uma linha buscada aparece mesmo fora da área até você mover o mapa.</p>
     <p><strong>Mapa 2D:</strong> Esri World Street Map (sem chave, com atribuição). O mapa antigo usava o servidor de tiles do OpenStreetMap direto e foi bloqueado com HTTP 403 por violar a política de uso dos servidores voluntários do OSM; a tentativa com tiles raster da CARTO também falhou — a CARTO agora devolve um selo “API KEY REQUIRED” no lugar do mapa. Os tiles *vetoriais* da CARTO ainda funcionam sem chave (verificado em 09/12/2026), por isso o modo 3D continua com CARTO.</p>
     <p><strong>Mapa 3D:</strong> MapLibre GL com estilo vetorial CARTO + prédios extrudados pela altura real (camada <code>buildings</code>). Se o estilo CARTO falhar, o app tenta o estilo Liberty do OpenFreeMap.</p>
     <p><strong>Tempo real (Olho Vivo):</strong> desativado nesta versão estática. Para ligar a correção em tempo real seria preciso um proxy no servidor (ex.: Vercel Function) guardando o token da SPTrans — o token <strong>nunca</strong> vai no frontend. Veja <code>config.js</code>.</p>
