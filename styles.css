@@ -80,8 +80,15 @@ body.map-full .visible-count{bottom:16px}
 #map3d-follow{background:var(--accent);color:#fff;font-size:14px}
 .map3d-hint{position:absolute;bottom:calc(76px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:rgba(15,23,42,.75);color:#e2e8f0;border-radius:999px;padding:5px 12px;font-size:11px;white-space:nowrap;z-index:2}
 .map3d-error{position:absolute;top:64px;left:10px;right:10px;background:#fee2e2;color:#7f1d1d;border-radius:12px;padding:12px;font-size:14px;z-index:3}
-.map3d-bus{background:#b91c1c;color:#fff;border:2px solid #fff;border-radius:999px;min-width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;padding:0 5px}
+.map3d-bus{background:#b91c1c;color:#fff;border:2px solid #fff;border-radius:999px;min-width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;padding:0 5px;width:auto;max-width:120px;flex:none;white-space:nowrap}
 .map3d-bus.other{background:var(--accent)}
+/* MapLibre's own stylesheet positions markers with
+   .maplibregl-marker{position:absolute}. If that CDN stylesheet
+   ever fails to load, a marker element would fall back to a static
+   block div and stretch to the full width of the map (the giant
+   "2100-10" bars). This rule in our own stylesheet makes the
+   positioning independent of the CDN. */
+.maplibregl-marker{position:absolute !important;top:0;left:0;width:auto !important}
 #footer{background:var(--bg);color:#cbd5e1;font-size:11px;padding:6px 10px;text-align:center;z-index:1000}
 #footer strong{color:#fff}
 #footer button{background:none;border:0;color:#67e8f9;text-decoration:underline;cursor:pointer;font-size:11px}

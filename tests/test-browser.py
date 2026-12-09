@@ -145,21 +145,30 @@ def main():
                   "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
             proxy={"server": proxy_url, "bypass": "127.0.0.1,localhost"} if proxy_url else None,
         )
-        page = browser.new_page(viewport={"width": 390, "height": 844})
+        # Browser timezone must be America/Sao_Paulo: the app reads the
+        # *local* hour from Date, and GTFS times are São Paulo times.
+        ctx = browser.new_context(viewport={"width": 390, "height": 844},
+                                  timezone_id="America/Sao_Paulo")
+        page = ctx.new_page()
         # Freeze the *date* on Tuesday 2026-12-08 08:30 -03:00 (buses run)
         # by overriding Date, but leave real timers alone: Playwright's
         # clock.install would also freeze setTimeout/setInterval, which
         # the app uses for its 1 s refresh and the moveend debounce.
-        fixed_ms = int(datetime(2026, 12, 8, 8, 30,
+        # NB: add_init_script takes a SCRIPT, not a function expression:
+        # passing "() => {...}" only defines a function and never runs
+        # it, so the clock would silently stay real. Pass the body bare.
+        # The browser context runs in America/Sao_Paulo (see below), so
+        # freeze the UTC instant that IS 08:30 in São Paulo (11:30 UTC).
+        fixed_ms = int(datetime(2026, 12, 8, 11, 30,
                                  tzinfo=timezone.utc).timestamp() * 1000)
-        page.add_init_script(f"""() => {{
+        page.add_init_script(f"""
           const FIXED = {fixed_ms};
           const RealDate = Date;
           window.Date = class extends RealDate {{
             constructor(...args) {{ super(...args.length ? args : [FIXED]); }}
             static now() {{ return FIXED; }}
           }};
-        }}""")
+        """)
         console_errors, page_errors, failed_reqs, osm_reqs, status_403 = [], [], [], [], []
 
         page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
@@ -285,7 +294,12 @@ def main():
         check("search adds the 8000-10 chip",
               "8000-10" in (page.text_content("#chips") or ""))
         page.wait_for_selector(".bus-marker", timeout=30000)
-        page.click(".bus-marker")
+        # Click by coordinates: at 08:30 several buses run close together
+        # and markers can overlap, so Playwright's strict element click
+        # times out on a marker covered by another one. A real tap hits
+        # the topmost marker, which is what mouse.click does.
+        box = page.locator(".bus-marker").first.bounding_box()
+        page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
         page.wait_for_selector("#sheet:not(.hidden)", timeout=10000)
         check("bus detail sheet opens",
               "Próxima parada" in (page.text_content("#sheet-body") or ""))

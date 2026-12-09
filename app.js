@@ -61,12 +61,15 @@ function bearingDeg(aLat, aLon, bLat, bLon) {
 }
 
 /* ---------- data loading ---------- */
+const CACHE_BUST = "?v=3"; // bump on every release: browsers and CDNs
+// cache app.js/data aggressively, and the user's 2D screenshot of the
+// old chord version proved a stale copy can keep showing for hours.
 async function loadData() {
   const [lines, stops, patterns, shapes] = await Promise.all([
-    fetch(DATA + "lines.json").then((r) => { if (!r.ok) throw new Error("lines.json " + r.status); return r.json(); }),
-    fetch(DATA + "stops.json").then((r) => { if (!r.ok) throw new Error("stops.json " + r.status); return r.json(); }),
-    fetch(DATA + "patterns.json").then((r) => { if (!r.ok) throw new Error("patterns.json " + r.status); return r.json(); }),
-    fetch(DATA + "shapes.json").then((r) => { if (!r.ok) throw new Error("shapes.json " + r.status); return r.json(); }),
+    fetch(DATA + "lines.json" + CACHE_BUST).then((r) => { if (!r.ok) throw new Error("lines.json " + r.status); return r.json(); }),
+    fetch(DATA + "stops.json" + CACHE_BUST).then((r) => { if (!r.ok) throw new Error("stops.json " + r.status); return r.json(); }),
+    fetch(DATA + "patterns.json" + CACHE_BUST).then((r) => { if (!r.ok) throw new Error("patterns.json " + r.status); return r.json(); }),
+    fetch(DATA + "shapes.json" + CACHE_BUST).then((r) => { if (!r.ok) throw new Error("shapes.json " + r.status); return r.json(); }),
   ]);
   LINES = lines; STOPS = stops.stops; PATTERNS = patterns.patterns; SHAPES = shapes.shapes;
   shapeCumCache.clear();
@@ -700,14 +703,29 @@ function refresh3DMarkers() {
   }
   for (const [key, st] of wanted) {
     const isCurrent = st.patIdx === map3dBus.patIdx && st.dep === map3dBus.dep;
-    const el = document.createElement("div");
-    el.className = "map3d-bus" + (isCurrent ? "" : " other");
-    el.textContent = routeLabel(routeIdx);
     const existing = map3dMarkers.get(key);
     if (existing) {
       existing.setLngLat([st.lon, st.lat]);
-      existing.getElement().className = el.className;
+      // Toggle only our own class. NEVER overwrite className here:
+      // MapLibre adds the "maplibregl-marker" class to the element in
+      // its constructor, and that class carries position:absolute.
+      // Overwriting className stripped it, so the marker became a
+      // static block div and stretched to the full width of the map
+      // (the giant "2100-10" bars across the whole 3D screen).
+      existing.getElement().classList.toggle("other", !isCurrent);
     } else {
+      const el = document.createElement("div");
+      el.className = "map3d-bus" + (isCurrent ? "" : " other");
+      el.textContent = routeLabel(routeIdx);
+      // Belt and braces: pin the marker geometry inline, so it stays
+      // a small fixed-size pill even if the MapLibre CDN stylesheet
+      // fails to load on the user's device.
+      el.style.position = "absolute";
+      el.style.left = "0";
+      el.style.top = "0";
+      el.style.width = "auto";
+      el.style.maxWidth = "120px";
+      el.style.flex = "none";
       const marker = new maplibregl.Marker({ element: el }).setLngLat([st.lon, st.lat]).addTo(map3d);
       el.addEventListener("click", () => { switch3DBus(st.patIdx, st.dep); });
       map3dMarkers.set(key, marker);
