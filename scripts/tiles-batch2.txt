@@ -1,0 +1,12 @@
+# Lote 2 — ponte entre o bloco central e a ilha t_r0_c3 (Tatuapé).
+# Colunas 1 e 2, linhas -1..1: completam o 3x3 ao redor do quadrante
+# protótipo e ligam o trajeto da 2100-10 (Mooca–Tatuapé) em 3D contínuo.
+# Rodar depois que os workers a/b terminarem (RAM): 
+#   python3 scripts/generate-o2w-tiles.py --tiles-file scripts/tiles-batch2.txt --worker a
+# Depois: python3 scripts/generate-o2w-tiles.py --merge-manifests
+0,1
+-1,1
+1,1
+0,2
+-1,2
+1,2

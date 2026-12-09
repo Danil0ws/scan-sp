@@ -411,7 +411,8 @@ function updateSheet() {
     '<button type="button" id="sheet-3d" class="secondary">🧭 Ver em 3D</button>' +
     "</div>";
   $("sheet-board").onclick = () => { startFollow(detailBus.patIdx, detailBus.dep); };
-  $("sheet-3d").onclick = () => { open3D(detailBus.patIdx, detailBus.dep); };
+  // 3D padrão = OSM2World (3d-osm2world.html); o 3D clássico (MapLibre) fica no painel Embarcar.
+  $("sheet-3d").onclick = () => { location.href = "3d-osm2world.html?pat=" + detailBus.patIdx + "&dep=" + detailBus.dep; };
 }
 
 /* ---------- Embarcar (follow mode) ---------- */
@@ -541,7 +542,13 @@ function setupNearMe() {
   };
 }
 
-/* ---------- 3D follow mode (MapLibre GL) ----------
+/* ---------- 3D clássico (MapLibre GL) — reserva do 3D OSM2World ----------
+ * O 3D padrão do app agora é o OSM2World (3d-osm2world.html, cidade gerada
+ * com dados reais do OpenStreetMap por quadrantes). Este modo MapLibre
+ * continua como reserva: cobre a cidade toda, inclusive onde ainda não
+ * há quadrante OSM2World gerado. Abre pelo botão "3D clássico" ou pela
+ * URL ?3d=patIdx,dep (usada pelo botão "3D clássico" da página OSM2World).
+ *
  * Style: CARTO dark-matter vector style, with an injected
  * fill-extrusion layer for real building heights (source "protomaps",
  * source-layer "buildings", height/min_height). CARTO's own styles
@@ -779,10 +786,11 @@ function setupChrome() {
   $("maximize").onclick = toggleMaximize;
   $("exit-full").onclick = toggleMaximize;
   $("follow-stop").onclick = stopFollow;
-  $("follow-3d").onclick = () => { if (followed) open3D(followed.patIdx, followed.dep); };
-  // Protótipo OSM2World: só faz sentido no quadrante da Regente Feijó;
-  // fora dele o protótipo abre mesmo assim (o ônibus pode estar fora do quadrante).
-  $("follow-o2w").onclick = () => { if (followed) location.href = "3d-osm2world.html?pat=" + followed.patIdx + "&dep=" + followed.dep; };
+  // 3D padrão = OSM2World (cidade gerada com dados reais do OSM, por quadrantes).
+  $("follow-3d").onclick = () => { if (followed) location.href = "3d-osm2world.html?pat=" + followed.patIdx + "&dep=" + followed.dep; };
+  // 3D clássico (MapLibre + CARTO) continua disponível como reserva: cobre a cidade
+  // toda, inclusive onde ainda não há quadrante OSM2World gerado.
+  $("follow-o2w").onclick = () => { if (followed) open3D(followed.patIdx, followed.dep); };
   $("follow-correct").onclick = () => {
     // "Estou nesta parada": assume the bus is at the next stop right
     // now, and shift the clock so the estimate matches reality.
@@ -835,6 +843,12 @@ async function init() {
     for (const short of ["8000-10", "1012-10"]) {
       const idx = LINES.routes.findIndex((r) => r[1] === short);
       if (idx >= 0) addRoute(idx);
+    }
+    // ?3d=patIdx,dep — volta da página OSM2World para o 3D clássico com o mesmo ônibus.
+    const q3d = new URLSearchParams(location.search).get("3d");
+    if (q3d) {
+      const [pi, dp] = q3d.split(",").map(Number);
+      if (Number.isFinite(pi) && Number.isFinite(dp) && PATTERNS[pi]) open3D(pi, dp);
     }
   } catch (e) {
     $("loading-text").textContent = "Não consegui carregar os dados: " + e.message + ". Recarregue a página.";

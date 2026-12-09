@@ -1,0 +1,249 @@
+{
+ "t_r-1_c-2": {
+  "bbox": [
+   -23.556,
+   -46.6065,
+   -23.5485,
+   -46.590999999999994
+  ],
+  "bytes": 3610940,
+  "col": -2,
+  "file": "data/tiles/t_r-1_c-2.glb",
+  "generated": "2026-12-09",
+  "id": "t_r-1_c-2",
+  "lod": 4,
+  "osm_nodes": 24904,
+  "osm_ways": 3895,
+  "raw_mb": 67.0,
+  "row": -1,
+  "seconds": 98
+ },
+ "t_r-1_c-3": {
+  "bbox": [
+   -23.556,
+   -46.622,
+   -23.5485,
+   -46.6065
+  ],
+  "bytes": 8284936,
+  "col": -3,
+  "file": "data/tiles/t_r-1_c-3.glb",
+  "generated": "2026-12-09",
+  "id": "t_r-1_c-3",
+  "lod": 4,
+  "osm_nodes": 18650,
+  "osm_ways": 2981,
+  "raw_mb": 218.5,
+  "row": -1,
+  "seconds": 108
+ },
+ "t_r-1_c-4": {
+  "bbox": [
+   -23.556,
+   -46.637499999999996,
+   -23.5485,
+   -46.62199999999999
+  ],
+  "bytes": 8379960,
+  "col": -4,
+  "file": "data/tiles/t_r-1_c-4.glb",
+  "generated": "2026-12-09",
+  "id": "t_r-1_c-4",
+  "lod": 4,
+  "osm_nodes": 21572,
+  "osm_ways": 3348,
+  "raw_mb": 217.1,
+  "row": -1,
+  "seconds": 192
+ },
+ "t_r-2_c-1": {
+  "bbox": [
+   -23.5485,
+   -46.591,
+   -23.541,
+   -46.5755
+  ],
+  "bytes": 4593532,
+  "col": -1,
+  "file": "data/tiles/t_r-2_c-1.glb",
+  "generated": "2026-12-09",
+  "id": "t_r-2_c-1",
+  "lod": 4,
+  "osm_nodes": 21699,
+  "osm_ways": 3150,
+  "raw_mb": 90.4,
+  "row": -2,
+  "seconds": 117
+ },
+ "t_r-2_c-2": {
+  "bbox": [
+   -23.5485,
+   -46.6065,
+   -23.541,
+   -46.590999999999994
+  ],
+  "bytes": 4280156,
+  "col": -2,
+  "file": "data/tiles/t_r-2_c-2.glb",
+  "generated": "2026-12-09",
+  "id": "t_r-2_c-2",
+  "lod": 4,
+  "osm_nodes": 19617,
+  "osm_ways": 3080,
+  "raw_mb": 78.7,
+  "row": -2,
+  "seconds": 143
+ },
+ "t_r-2_c-3": {
+  "bbox": [
+   -23.5485,
+   -46.622,
+   -23.541,
+   -46.6065
+  ],
+  "bytes": 5649412,
+  "col": -3,
+  "file": "data/tiles/t_r-2_c-3.glb",
+  "generated": "2026-12-09",
+  "id": "t_r-2_c-3",
+  "lod": 4,
+  "osm_nodes": 21037,
+  "osm_ways": 3509,
+  "raw_mb": 113.5,
+  "row": -2,
+  "seconds": 198
+ },
+ "t_r-2_c-4": {
+  "bbox": [
+   -23.5485,
+   -46.637499999999996,
+   -23.541,
+   -46.62199999999999
+  ],
+  "bytes": 7683356,
+  "col": -4,
+  "file": "data/tiles/t_r-2_c-4.glb",
+  "generated": "2026-12-09",
+  "id": "t_r-2_c-4",
+  "lod": 4,
+  "osm_nodes": 20333,
+  "osm_ways": 3868,
+  "raw_mb": 180.7,
+  "row": -2,
+  "seconds": 1
+ },
+ "t_r-2_c0": {
+  "bbox": [
+   -23.5485,
+   -46.5755,
+   -23.541,
+   -46.559999999999995
+  ],
+  "bytes": 4459776,
+  "col": 0,
+  "file": "data/tiles/t_r-2_c0.glb",
+  "generated": "2026-12-09",
+  "id": "t_r-2_c0",
+  "lod": 4,
+  "osm_nodes": 34080,
+  "osm_ways": 5716,
+  "raw_mb": 93.0,
+  "row": -2,
+  "seconds": 167
+ },
+ "t_r-3_c-1": {
+  "bbox": [
+   -23.541,
+   -46.591,
+   -23.5335,
+   -46.5755
+  ],
+  "bytes": 4622636,
+  "col": -1,
+  "file": "data/tiles/t_r-3_c-1.glb",
+  "generated": "2026-12-09",
+  "id": "t_r-3_c-1",
+  "lod": 4,
+  "osm_nodes": 29638,
+  "osm_ways": 5333,
+  "raw_mb": 106.8,
+  "row": -3,
+  "seconds": 259
+ },
+ "t_r-3_c-2": {
+  "bbox": [
+   -23.541,
+   -46.6065,
+   -23.5335,
+   -46.590999999999994
+  ],
+  "bytes": 4354736,
+  "col": -2,
+  "file": "data/tiles/t_r-3_c-2.glb",
+  "generated": "2026-12-09",
+  "id": "t_r-3_c-2",
+  "lod": 4,
+  "osm_nodes": 28161,
+  "osm_ways": 4848,
+  "raw_mb": 82.6,
+  "row": -3,
+  "seconds": 218
+ },
+ "t_r-3_c-3": {
+  "bbox": [
+   -23.541,
+   -46.622,
+   -23.5335,
+   -46.6065
+  ],
+  "bytes": 4467492,
+  "col": -3,
+  "file": "data/tiles/t_r-3_c-3.glb",
+  "generated": "2026-12-09",
+  "id": "t_r-3_c-3",
+  "lod": 4,
+  "osm_nodes": 26728,
+  "osm_ways": 4794,
+  "raw_mb": 89.1,
+  "row": -3,
+  "seconds": 218
+ },
+ "t_r-3_c-4": {
+  "bbox": [
+   -23.541,
+   -46.637499999999996,
+   -23.5335,
+   -46.62199999999999
+  ],
+  "bytes": 5581788,
+  "col": -4,
+  "file": "data/tiles/t_r-3_c-4.glb",
+  "generated": "2026-12-09",
+  "id": "t_r-3_c-4",
+  "lod": 4,
+  "osm_nodes": 21855,
+  "osm_ways": 3699,
+  "raw_mb": 104.8,
+  "row": -3,
+  "seconds": 165
+ },
+ "t_r-3_c0": {
+  "bbox": [
+   -23.541,
+   -46.5755,
+   -23.5335,
+   -46.559999999999995
+  ],
+  "bytes": 5045588,
+  "col": 0,
+  "file": "data/tiles/t_r-3_c0.glb",
+  "generated": "2026-12-09",
+  "id": "t_r-3_c0",
+  "lod": 4,
+  "osm_nodes": 27464,
+  "osm_ways": 4829,
+  "raw_mb": 105.0,
+  "row": -3,
+  "seconds": 248
+ }
+}

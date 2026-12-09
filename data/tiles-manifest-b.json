@@ -1,0 +1,358 @@
+{
+ "t_r-1_c-1": {
+  "bbox": [
+   -23.556,
+   -46.591,
+   -23.5485,
+   -46.5755
+  ],
+  "bytes": 4226400,
+  "col": -1,
+  "file": "data/tiles/t_r-1_c-1.glb",
+  "generated": "2026-12-09",
+  "id": "t_r-1_c-1",
+  "lod": 4,
+  "osm_nodes": 40522,
+  "osm_ways": 5968,
+  "raw_mb": 85.5,
+  "row": -1,
+  "seconds": 164
+ },
+ "t_r-1_c-2": {
+  "bbox": [
+   -23.556,
+   -46.6065,
+   -23.5485,
+   -46.590999999999994
+  ],
+  "bytes": 3610940,
+  "col": -2,
+  "file": "data/tiles/t_r-1_c-2.glb",
+  "id": "t_r-1_c-2",
+  "row": -1,
+  "skipped": true
+ },
+ "t_r-1_c0": {
+  "bbox": [
+   -23.556,
+   -46.5755,
+   -23.5485,
+   -46.559999999999995
+  ],
+  "bytes": 4296560,
+  "col": 0,
+  "file": "data/tiles/t_r-1_c0.glb",
+  "generated": "2026-12-09",
+  "id": "t_r-1_c0",
+  "lod": 4,
+  "osm_nodes": 42109,
+  "osm_ways": 6343,
+  "raw_mb": 98.0,
+  "row": -1,
+  "seconds": 267
+ },
+ "t_r-1_c1": {
+  "bbox": [
+   -23.556,
+   -46.559999999999995,
+   -23.5485,
+   -46.54449999999999
+  ],
+  "bytes": 3530300,
+  "col": 1,
+  "file": "data/tiles/t_r-1_c1.glb",
+  "generated": "2026-12-09",
+  "id": "t_r-1_c1",
+  "lod": 4,
+  "osm_nodes": 36977,
+  "osm_ways": 5094,
+  "raw_mb": 72.5,
+  "row": -1,
+  "seconds": 87
+ },
+ "t_r-1_c2": {
+  "bbox": [
+   -23.556,
+   -46.5445,
+   -23.5485,
+   -46.528999999999996
+  ],
+  "bytes": 3454712,
+  "col": 2,
+  "file": "data/tiles/t_r-1_c2.glb",
+  "generated": "2026-12-09",
+  "id": "t_r-1_c2",
+  "lod": 4,
+  "osm_nodes": 38934,
+  "osm_ways": 5521,
+  "raw_mb": 70.5,
+  "row": -1,
+  "seconds": 81
+ },
+ "t_r0_c-1": {
+  "bbox": [
+   -23.5635,
+   -46.591,
+   -23.556,
+   -46.5755
+  ],
+  "bytes": 3666788,
+  "col": -1,
+  "file": "data/tiles/t_r0_c-1.glb",
+  "generated": "2026-12-09",
+  "id": "t_r0_c-1",
+  "lod": 4,
+  "osm_nodes": 40608,
+  "osm_ways": 5989,
+  "raw_mb": 78.8,
+  "row": 0,
+  "seconds": 253
+ },
+ "t_r0_c-2": {
+  "bbox": [
+   -23.5635,
+   -46.6065,
+   -23.556,
+   -46.590999999999994
+  ],
+  "bytes": 5146068,
+  "col": -2,
+  "file": "data/tiles/t_r0_c-2.glb",
+  "generated": "2026-12-09",
+  "id": "t_r0_c-2",
+  "lod": 4,
+  "osm_nodes": 34555,
+  "osm_ways": 5167,
+  "raw_mb": 102.0,
+  "row": 0,
+  "seconds": 246
+ },
+ "t_r0_c-3": {
+  "bbox": [
+   -23.5635,
+   -46.622,
+   -23.556,
+   -46.6065
+  ],
+  "bytes": 7917032,
+  "col": -3,
+  "file": "data/tiles/t_r0_c-3.glb",
+  "generated": "2026-12-09",
+  "id": "t_r0_c-3",
+  "lod": 4,
+  "osm_nodes": 15529,
+  "osm_ways": 2418,
+  "raw_mb": 202.1,
+  "row": 0,
+  "seconds": 262
+ },
+ "t_r0_c-4": {
+  "bbox": [
+   -23.5635,
+   -46.637499999999996,
+   -23.556,
+   -46.62199999999999
+  ],
+  "bytes": 4644772,
+  "col": -4,
+  "file": "data/tiles/t_r0_c-4.glb",
+  "generated": "2026-12-09",
+  "id": "t_r0_c-4",
+  "lod": 4,
+  "osm_nodes": 23011,
+  "osm_ways": 3453,
+  "raw_mb": 101.3,
+  "row": 0,
+  "seconds": 166
+ },
+ "t_r0_c1": {
+  "bbox": [
+   -23.5635,
+   -46.559999999999995,
+   -23.556,
+   -46.54449999999999
+  ],
+  "bytes": 2887500,
+  "col": 1,
+  "file": "data/tiles/t_r0_c1.glb",
+  "generated": "2026-12-09",
+  "id": "t_r0_c1",
+  "lod": 4,
+  "osm_nodes": 28104,
+  "osm_ways": 3835,
+  "raw_mb": 54.8,
+  "row": 0,
+  "seconds": 68
+ },
+ "t_r0_c2": {
+  "bbox": [
+   -23.5635,
+   -46.5445,
+   -23.556,
+   -46.528999999999996
+  ],
+  "bytes": 3326048,
+  "col": 2,
+  "file": "data/tiles/t_r0_c2.glb",
+  "generated": "2026-12-09",
+  "id": "t_r0_c2",
+  "lod": 4,
+  "osm_nodes": 44961,
+  "osm_ways": 7035,
+  "raw_mb": 75.7,
+  "row": 0,
+  "seconds": 95
+ },
+ "t_r0_c3": {
+  "bbox": [
+   -23.5635,
+   -46.528999999999996,
+   -23.556,
+   -46.51349999999999
+  ],
+  "bytes": 3405000,
+  "col": 3,
+  "file": "data/tiles/t_r0_c3.glb",
+  "generated": "2026-12-09",
+  "id": "t_r0_c3",
+  "lod": 4,
+  "osm_nodes": 29632,
+  "osm_ways": 5179,
+  "raw_mb": 64.9,
+  "row": 0,
+  "seconds": 15
+ },
+ "t_r1_c-1": {
+  "bbox": [
+   -23.571,
+   -46.591,
+   -23.5635,
+   -46.5755
+  ],
+  "bytes": 3283276,
+  "col": -1,
+  "file": "data/tiles/t_r1_c-1.glb",
+  "generated": "2026-12-09",
+  "id": "t_r1_c-1",
+  "lod": 4,
+  "osm_nodes": 35746,
+  "osm_ways": 5127,
+  "raw_mb": 69.0,
+  "row": 1,
+  "seconds": 125
+ },
+ "t_r1_c-2": {
+  "bbox": [
+   -23.571,
+   -46.6065,
+   -23.5635,
+   -46.590999999999994
+  ],
+  "bytes": 5268716,
+  "col": -2,
+  "file": "data/tiles/t_r1_c-2.glb",
+  "generated": "2026-12-09",
+  "id": "t_r1_c-2",
+  "lod": 4,
+  "osm_nodes": 21701,
+  "osm_ways": 3410,
+  "raw_mb": 103.9,
+  "row": 1,
+  "seconds": 140
+ },
+ "t_r1_c-3": {
+  "bbox": [
+   -23.571,
+   -46.622,
+   -23.5635,
+   -46.6065
+  ],
+  "bytes": 3107132,
+  "col": -3,
+  "file": "data/tiles/t_r1_c-3.glb",
+  "generated": "2026-12-09",
+  "id": "t_r1_c-3",
+  "lod": 4,
+  "osm_nodes": 25046,
+  "osm_ways": 3625,
+  "raw_mb": 59.4,
+  "row": 1,
+  "seconds": 123
+ },
+ "t_r1_c-4": {
+  "bbox": [
+   -23.571,
+   -46.637499999999996,
+   -23.5635,
+   -46.62199999999999
+  ],
+  "bytes": 5024056,
+  "col": -4,
+  "file": "data/tiles/t_r1_c-4.glb",
+  "generated": "2026-12-09",
+  "id": "t_r1_c-4",
+  "lod": 4,
+  "osm_nodes": 36333,
+  "osm_ways": 4932,
+  "raw_mb": 120.6,
+  "row": 1,
+  "seconds": 171
+ },
+ "t_r1_c0": {
+  "bbox": [
+   -23.571,
+   -46.5755,
+   -23.5635,
+   -46.559999999999995
+  ],
+  "bytes": 3746128,
+  "col": 0,
+  "file": "data/tiles/t_r1_c0.glb",
+  "generated": "2026-12-09",
+  "id": "t_r1_c0",
+  "lod": 4,
+  "osm_nodes": 42512,
+  "osm_ways": 6003,
+  "raw_mb": 75.5,
+  "row": 1,
+  "seconds": 97
+ },
+ "t_r1_c1": {
+  "bbox": [
+   -23.571,
+   -46.559999999999995,
+   -23.5635,
+   -46.54449999999999
+  ],
+  "bytes": 2811304,
+  "col": 1,
+  "file": "data/tiles/t_r1_c1.glb",
+  "generated": "2026-12-09",
+  "id": "t_r1_c1",
+  "lod": 4,
+  "osm_nodes": 40844,
+  "osm_ways": 5717,
+  "raw_mb": 63.2,
+  "row": 1,
+  "seconds": 72
+ },
+ "t_r1_c2": {
+  "bbox": [
+   -23.571,
+   -46.5445,
+   -23.5635,
+   -46.528999999999996
+  ],
+  "bytes": 3005024,
+  "col": 2,
+  "file": "data/tiles/t_r1_c2.glb",
+  "generated": "2026-12-09",
+  "id": "t_r1_c2",
+  "lod": 4,
+  "osm_nodes": 36954,
+  "osm_ways": 5696,
+  "raw_mb": 65.8,
+  "row": 1,
+  "seconds": 70
+ }
+}

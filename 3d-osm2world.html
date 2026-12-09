@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Scan SP — 3D OSM2World (protótipo) · 2100-10</title>
+<title>Scan SP — 3D OSM2World</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="description" content="Protótipo: quadrante da Av. Regente Feijó renderizado com OSM2World (dados reais do OpenStreetMap) e ônibus 2100-10 estimado pelo GTFS da SPTrans.">
+<meta name="description" content="Cidade 3D de São Paulo gerada pelo OSM2World (dados reais do OpenStreetMap), com ônibus estimados pelo GTFS da SPTrans.">
 <link rel="stylesheet" href="styles.css?v=3">
 <style>
   html, body { height: 100%; margin: 0; overflow: hidden; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -29,22 +29,23 @@
 </head>
 <body>
 <div id="loading">Carregando cidade 3D (OSM2World) e horários da SPTrans…</div>
-<div id="scene" aria-label="Cidade 3D do quadrante Regente Feijó com ônibus 2100-10"></div>
+<div id="scene" aria-label="Cidade 3D de São Paulo com ônibus estimado"></div>
 
 <div class="o2w-top">
-  <span class="proto">PROTÓTIPO</span>
-  <strong>3D OSM2World · 2100-10</strong>
+  <span class="proto">3D OSM2World</span>
+  <strong id="o2w-title">3D · —</strong>
   <span class="est">estimado</span>
   <span class="spacer"></span>
   <button id="o2w-follow" type="button" class="primary hidden">▶ Seguir ônibus</button>
   <button id="o2w-top" type="button">Ver de cima</button>
+  <button id="o2w-classic" type="button" title="Voltar ao mapa 3D clássico (MapLibre, cobre a cidade toda)">3D clássico</button>
   <button id="o2w-back" type="button">← Voltar ao mapa</button>
 </div>
 
 <div class="o2w-hud">
-  <b id="o2w-line">2100-10 · Pça. da Sé</b>
+  <b id="o2w-line">—</b>
   <div class="next">Próxima parada: <b id="o2w-next">—</b> · <span id="o2w-eta">—</span></div>
-  <div class="meta" id="o2w-meta">Quadrante Av. Regente Feijó (Sé–Mooca) · prédios com altura real do OSM (fonte PMSP) · <span id="o2w-clock">--:--</span></div>
+  <div class="meta" id="o2w-meta">Carregando quadrantes 3D… · <span id="o2w-clock">--:--</span></div>
 </div>
 
 <div id="o2w-error" class="o2w-err hidden"></div>
@@ -55,6 +56,6 @@
   "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
 } }
 </script>
-<script type="module" src="o2w3d.js?v=1"></script>
+<script type="module" src="o2w3d.js?v=2"></script>
 </body>
 </html>

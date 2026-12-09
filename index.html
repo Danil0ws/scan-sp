@@ -60,8 +60,8 @@
   </div>
   <ol id="follow-stops" class="follow-stops"></ol>
   <div class="follow-actions">
-    <button id="follow-3d" type="button">🧭 Acompanhar em 3D</button>
-    <button id="follow-o2w" type="button" title="Protótipo: cidade 3D gerada pelo OSM2World no quadrante da Regente Feijó">🧱 3D OSM2World (protótipo)</button>
+    <button id="follow-3d" type="button">🧱 Acompanhar em 3D</button>
+    <button id="follow-o2w" type="button" title="Mapa 3D clássico (MapLibre + CARTO), cobre a cidade toda">🧭 3D clássico</button>
     <button id="follow-correct" type="button" title="Ajustar: estou nesta parada">Estou nesta parada ↓</button>
   </div>
 </section>
@@ -93,8 +93,8 @@
     <p><strong>Fonte:</strong> GTFS oficial da SPTrans, versão 081226 (08/12/2026) — 1.367 linhas, 22.279 paradas.</p>
     <p><strong>Como funciona:</strong> as partidas são geradas a partir de <code>frequencies.txt</code> (intervalos por hora) + <code>stop_times.txt</code>. A posição do ônibus é interpolada <strong>ao longo do trajeto real da linha</strong> (o shape oficial da SPTrans, simplificado): entre duas paradas ele segue a rua, com todas as curvas, proporcional ao tempo decorrido — igual ao ScanCities. Não há GPS: todo ônibus é marcado como <strong>estimado</strong>.</p>
     <p><strong>Maximizar e foco:</strong> o botão “Maximizar” expande o mapa para a tela toda. Ao aproximar o mapa de um lugar, só os ônibus que estão naquela área aparecem (o contador “ônibus visíveis nesta área” mostra quantos são); uma linha buscada aparece mesmo fora da área até você mover o mapa.</p>
-    <p><strong>Mapa 2D:</strong> Esri World Street Map (sem chave, com atribuição). O mapa antigo usava o servidor de tiles do OpenStreetMap direto e foi bloqueado com HTTP 403 por violar a política de uso dos servidores voluntários do OSM; a tentativa com tiles raster da CARTO também falhou — a CARTO agora devolve um selo “API KEY REQUIRED” no lugar do mapa. Os tiles *vetoriais* da CARTO ainda funcionam sem chave (verificado em 09/12/2026), por isso o modo 3D continua com CARTO.</p>
-    <p><strong>Mapa 3D:</strong> MapLibre GL com estilo vetorial CARTO + prédios extrudados pela altura real (camada <code>buildings</code>). Se o estilo CARTO falhar, o app tenta o estilo Liberty do OpenFreeMap.</p>
+    <p><strong>Mapa 2D:</strong> Esri World Street Map (sem chave, com atribuição). O mapa antigo usava o servidor de tiles do OpenStreetMap direto e foi bloqueado com HTTP 403 por violar a política de uso dos servidores voluntários do OSM; a tentativa com tiles raster da CARTO também falhou — a CARTO agora devolve um selo “API KEY REQUIRED” no lugar do mapa. Os tiles *vetoriais* da CARTO ainda funcionam sem chave (verificado em 09/12/2026), por isso o modo 3D clássico continua com CARTO.</p>
+    <p><strong>Mapa 3D:</strong> OSM2World — a cidade em 3D é gerada com dados reais do OpenStreetMap (prédios com altura real, telhados, ruas, árvores), em quadrantes que carregam ao redor do ônibus seguido. São Paulo inteira ainda não está coberta (cada quadrante tem ~3–8 MB); onde não há quadrante gerado, o ônibus aparece sobre o trajeto e a página avisa. O <strong>3D clássico</strong> (MapLibre GL com estilo vetorial CARTO + prédios extrudados) continua disponível e cobre a cidade toda. Se o estilo CARTO falhar, o app tenta o estilo Liberty do OpenFreeMap.</p>
     <p><strong>Tempo real (Olho Vivo):</strong> desativado nesta versão estática. Para ligar a correção em tempo real seria preciso um proxy no servidor (ex.: Vercel Function) guardando o token da SPTrans — o token <strong>nunca</strong> vai no frontend. Veja <code>config.js</code>.</p>
     <p><strong>Limites honestos:</strong> horários mudam sem aviso; atrasos, cancelamentos e desvios não aparecem aqui. Confirme sempre no ponto ou no app oficial.</p>
   </div>
@@ -103,6 +103,6 @@
 <script src="config.js?v=3"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
